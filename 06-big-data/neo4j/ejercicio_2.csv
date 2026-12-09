@@ -1,0 +1,89 @@
+name,description,query,id,parentId,isFolder
+Ejercicio_1,,"// Borramos todo para evitar duplicados o etiquetas erróneas
+MATCH (n) DETACH DELETE n;
+
+// Creamos los Usuarios
+UNWIND [
+  {id:1, n:""Ana"", s:150000, c:""Moda""}, {id:2, n:""Beto"", s:120000, c:""Tecnología""},
+  {id:3, n:""Carlos"", s:80000, c:""Videojuegos""}, {id:4, n:""Diana"", s:200000, c:""Viajes""},
+  {id:5, n:""Elena"", s:50000, c:""Comida""}, {id:6, n:""Fernando"", s:300000, c:""Tecnología""},
+  {id:7, n:""Gloria"", s:180000, c:""Belleza""}, {id:8, n:""Hugo"", s:220000, c:""Deportes""},
+  {id:9, n:""Isabel"", s:110000, c:""Estilo de Vida""}, {id:10, n:""Juan"", s:95000, c:""Música""},
+  {id:11, n:""Karen"", s:175000, c:""Emprendimiento""}, {id:12, n:""Luis"", s:90000, c:""Cine""},
+  {id:13, n:""Marina"", s:130000, c:""Salud""}, {id:14, n:""Nicolas"", s:160000, c:""Ciencia""},
+  {id:15, n:""Olga"", s:250000, c:""Marketing""}, {id:16, n:""Pablo"", s:78000, c:""Historia""},
+  {id:17, n:""Quino"", s:123000, c:""Automóviles""}, {id:18, n:""Rosa"", s:87000, c:""Educación""},
+  {id:19, n:""Sergio"", s:98000, c:""Finanzas""}, {id:20, n:""Tamara"", s:195000, c:""Fotografía""}
+] AS row
+CREATE (:Usuario {id: row.id, nombre: row.n, seguidores: toInteger(row.s), categoria: row.c});
+
+// Creamos las relaciones COMPARTE
+UNWIND [
+  {d:1, h:2}, {d:1, h:3}, {d:2, h:4}, {d:3, h:4}, {d:4, h:5}, {d:4, h:6},
+  {d:5, h:7}, {d:6, h:8}, {d:7, h:9}, {d:8, h:10}, {d:9, h:11}, {d:10, h:11},
+  {d:11, h:12}, {d:12, h:13}, {d:12, h:14}, {d:13, h:15}, {d:14, h:15},
+  {d:15, h:16}, {d:16, h:17}, {d:16, h:18}, {d:17, h:19}, {d:18, h:19},
+  {d:19, h:20}, {d:20, h:1}, {d:4, h:12}, {d:8, h:15}, {d:11, h:1}
+] AS rel
+MATCH (u1:Usuario {id: rel.d}), (u2:Usuario {id: rel.h})
+CREATE (u1)-[:COMPARTE]->(u2);",0,,false
+Ejercicio_2,,"CALL gds.graph.drop('grafoInfluencer', false);
+
+CALL gds.graph.project(
+  'grafoInfluencer',
+  'Usuario',
+  {
+    COMPARTE: {
+      orientation: 'UNDIRECTED'
+    }
+  }
+);",1,,false
+Ejercicio_3,,"CALL gds.degree.stream('grafoInfluencer')
+YIELD nodeId, score
+RETURN 
+    gds.util.asNode(nodeId).nombre AS Nombre, 
+    gds.util.asNode(nodeId).seguidores AS Seguidores, 
+    gds.util.asNode(nodeId).categoria AS Categoria, 
+    score AS Grado
+ORDER BY Grado DESC, Nombre ASC",2,,false
+Ejercicio_4,,"MATCH (u:Usuario)
+MATCH path = shortestPath((u)-[:COMPARTE*]-(otro:Usuario))
+WHERE u <> otro
+WITH u, sum(length(path)) AS sumaDistancias, count(otro) AS numNodos
+// La fórmula de cercanía es (n-1) / suma de distancias
+RETURN 
+    u.nombre AS Nombre, 
+    u.seguidores AS Seguidores, 
+    (toFloat(numNodos) / sumaDistancias) AS Cercania
+ORDER BY Cercania DESC, Seguidores DESC",3,,false
+Ejercicio_5,,"CALL gds.betweenness.stream('grafoInfluencer')
+YIELD nodeId, score
+RETURN 
+    gds.util.asNode(nodeId).nombre AS Nombre, 
+    gds.util.asNode(nodeId).seguidores AS Seguidores, 
+    gds.util.asNode(nodeId).categoria AS Categoria,
+    score AS Influencia_Intermediacion
+ORDER BY Influencia_Intermediacion DESC",4,,false
+Ejercicio_7,,"CALL gds.triangleCount.stream('grafoInfluencer')
+YIELD nodeId, triangleCount
+RETURN 
+    gds.util.asNode(nodeId).nombre AS Nombre, 
+    gds.util.asNode(nodeId).seguidores AS Seguidores, 
+    gds.util.asNode(nodeId).categoria AS Categoria, 
+    triangleCount AS Triangulos
+ORDER BY Triangulos DESC, Seguidores DESC",5,,false
+Ejercicio_8,,"MATCH (u:Usuario)
+OPTIONAL MATCH (u)-[:COMPARTE]-(a:Usuario), (u)-[:COMPARTE]-(b:Usuario), (a)-[:COMPARTE]-(b)
+WHERE id(a) < id(b)
+WITH u, count(a) AS triangulosReales
+MATCH (u)-[:COMPARTE]-(v:Usuario)
+WITH u, triangulosReales, count(v) AS k
+RETURN 
+    u.nombre AS Nombre, 
+    u.seguidores AS Seguidores, 
+    u.categoria AS Categoria,
+    CASE 
+        WHEN k < 2 THEN 0.0 
+        ELSE toFloat(2 * triangulosReales) / (k * (k - 1)) 
+    END AS CoeficienteClustering
+ORDER BY CoeficienteClustering DESC, Seguidores DESC",6,,false

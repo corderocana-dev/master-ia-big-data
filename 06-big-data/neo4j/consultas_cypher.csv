@@ -1,0 +1,107 @@
+name,description,query,id,parentId,isFolder
+Creación_Usuarios,,"CREATE
+(u1:Usuario {nombre: ""Ana"", apellidos: ""García López"",
+username: ""agarcia"", edad: 25}),
+(u2:Usuario {nombre: ""Luis"", apellidos: ""Martín Pérez"",
+username: ""lmartin"", edad: 30}),
+(u3:Usuario {nombre: ""Marta"", apellidos: ""Sánchez Ruiz"",
+username: ""msanchez"", edad: 22}),
+(u4:Usuario {nombre: ""Carlos"", apellidos: ""Fernández Díaz"",
+username: ""cfernandez"", edad: 40}),
+(u5:Usuario {nombre: ""Lucia"", apellidos: ""Romero Gil"",
+username: ""lromero"", edad: 28}),
+(u6:Usuario {nombre: ""Pedro"", apellidos: ""López Mora"",
+username: ""plopez"", edad: 35}),
+(u7:Usuario {nombre: ""Sara"", apellidos: ""Jiménez Cruz"",
+username: ""sjimenez"", edad: 27});
+",0,,false
+Creación_Películas,,"CREATE
+(p1:Pelicula {titulo: ""Origen"", año: 2010}),
+(p2:Pelicula {titulo: ""Interstellar"", año: 2014}),
+(p3:Pelicula {titulo: ""Matrix"", año: 1999}),
+(p4:Pelicula {titulo: ""Inception 2"", año: 2022}),
+(p5:Pelicula {titulo: ""Tenet"", año: 2020}),
+(p6:Pelicula {titulo: ""El Padrino"", año: 1972});
+",1,,false
+Creación_Series,,"CREATE
+(s1:Serie {titulo: ""Stranger Things"", temporadas: 4}),
+(s2:Serie {titulo: ""Breaking Bad"", temporadas: 5}),
+(s3:Serie {titulo: ""Dark"", temporadas: 3}),
+(s4:Serie {titulo: ""The Office"", temporadas: 9}),
+(s5:Serie {titulo: ""La Casa de Papel"", temporadas: 5}),
+(s6:Serie {titulo: ""The Witcher"", temporadas: 3});
+",2,,false
+Creación_Director,,"CREATE
+(d1:Director {nombre: ""Christopher Nolan""}),
+(d2:Director {nombre: ""Vince Gilligan""}),
+(d3:Director {nombre: ""Lana Wachowski""}),
+(d4:Director {nombre: ""Ricky Gervais""}),
+(d5:Director {nombre: ""Francis Ford Coppola""}),
+(d6:Director {nombre: ""Álex Pina""});",3,,false
+Creación_Género,,"CREATE
+(g1:Genero {nombre: ""Ciencia Ficción""}),
+(g2:Genero {nombre: ""Drama""}),
+(g3:Genero {nombre: ""Acción""}),
+(g4:Genero {nombre: ""Comedia""}),
+(g5:Genero {nombre: ""Crimen""}),
+(g6:Genero {nombre: ""Fantasía""});",4,,false
+Gráfico con flechas,,"MATCH (n)-[r]->(m) RETURN n, r, m",5,,false
+Ejercicio_1,,"CREATE CONSTRAINT username_usuario 
+FOR (u:Usuario) 
+REQUIRE u.username IS UNIQUE",6,,false
+Ejercicio_2,,"MATCH (u:Usuario) 
+RETURN count(u) AS TotalUsuarios",7,,false
+Ejercicio_3,,"MATCH (u:Usuario)
+WHERE u.edad > 30
+RETURN u.nombre, u.apellidos",8,,false
+Ejercicio_4,,"MATCH (p:Pelicula)
+RETURN p.titulo, p.año
+ORDER BY p.año ASC",9,,false
+Ejercicio_5,,"MATCH (u:Usuario {nombre: ""Ana""})-[:VE]->(p:Pelicula)
+RETURN p.titulo",10,,false
+Ejercicio_6,,"MATCH (s:Serie)
+WHERE s.temporadas > 3
+RETURN s.titulo, s.temporadas
+",11,,false
+Ejercicio_7,,"MATCH (p:Pelicula)-[:DIRIGIDA_POR]->(d:Director)
+RETURN d.nombre AS Director, p.titulo AS Pelicula",12,,false
+Ejercicio_8,,"MATCH (p:Pelicula {titulo: ""Matrix""})-[:PERTENECE_A]->(g:Genero)
+RETURN g.nombre AS Genero",13,,false
+Ejercicio_9,,"MATCH (u:Usuario)-[:VE]->(contenido)
+RETURN u.nombre AS Usuario, contenido.titulo AS Título",14,,false
+Ejercicio_10,,"MERGE (s:Serie {titulo: ""Friends""})
+ON CREATE SET s.temporadas = 10
+RETURN s",15,,false
+Ejercicio_11,,"MATCH (u:Usuario)
+RETURN u.nombre, u.apellidos, u.edad
+ORDER BY u.edad DESC
+LIMIT 3",16,,false
+Ejercicio_12,,"MATCH (u:Usuario {username: ""cfernandez""})
+SET u.edad = 45
+RETURN u",17,,false
+Ejercicio_13,,"CREATE (un:Usuario {nombre: ""Juan"", apellidos: ""Prueba"", username: ""jprueba"", edad: 33})
+WITH un
+MATCH (p:Pelicula {titulo: ""Origen""})
+MERGE (un)-[:VE]->(p)
+RETURN un, p",18,,false
+Ejercicio_14,,"MATCH (s:Serie {titulo: ""Dark""}), (g:Genero {nombre: ""Drama""})
+MERGE (s)-[:PERTENECE_A]->(g)
+RETURN s, g",19,,false
+Ejercicio_15,,"MATCH (p:Pelicula)
+WHERE NOT (p)<-[:VE]-(:Usuario)
+RETURN p.titulo",20,,false
+Ejercicio_16,,"MATCH (p:Pelicula)
+WHERE p.año < 2005
+SET p:Clasica
+RETURN p.titulo, p.año, labels(p)",21,,false
+Ejercicio_17,,"MATCH path = (u:Usuario)-[:VE]->(contenido)-[:DIRIGIDA_POR]->(d:Director)
+RETURN path",22,,false
+Ejercicio_18,,"MATCH (p:Pelicula)
+WHERE p.titulo CONTAINS ""Inception""
+DETACH DELETE p",23,,false
+Ejercicio_19,,"MATCH (u:Usuario)-[:VE]->(contenido)-[:PERTENECE_A]->(g:Genero)
+RETURN u.username AS Usuario, g.nombre AS Genero, count(*) AS Visualizaciones",24,,false
+Ejercicio_20,,"MATCH (u:Usuario)-[:VE]->(contenido)-[:DIRIGIDA_POR]->(d:Director)
+WITH d, count(DISTINCT u) AS num_usuarios
+WHERE num_usuarios > 1
+RETURN d.nombre AS Director, num_usuarios AS Visualizaciones",25,,false

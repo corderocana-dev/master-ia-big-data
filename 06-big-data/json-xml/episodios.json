@@ -1,0 +1,122 @@
+[
+    {
+        "id": 1,
+        "name": "Pilot",
+        "season": "S01",
+        "characters_count": 19
+    },
+    {
+        "id": 2,
+        "name": "Lawnmower Dog",
+        "season": "S01",
+        "characters_count": 19
+    },
+    {
+        "id": 3,
+        "name": "Anatomy Park",
+        "season": "S01",
+        "characters_count": 24
+    },
+    {
+        "id": 4,
+        "name": "M. Night Shaym-Aliens!",
+        "season": "S01",
+        "characters_count": 13
+    },
+    {
+        "id": 5,
+        "name": "Meeseeks and Destroy",
+        "season": "S01",
+        "characters_count": 20
+    },
+    {
+        "id": 6,
+        "name": "Rick Potion #9",
+        "season": "S01",
+        "characters_count": 24
+    },
+    {
+        "id": 7,
+        "name": "Raising Gazorpazorp",
+        "season": "S01",
+        "characters_count": 14
+    },
+    {
+        "id": 8,
+        "name": "Rixty Minutes",
+        "season": "S01",
+        "characters_count": 57
+    },
+    {
+        "id": 9,
+        "name": "Something Ricked This Way Comes",
+        "season": "S01",
+        "characters_count": 17
+    },
+    {
+        "id": 10,
+        "name": "Close Rick-counters of the Rick Kind",
+        "season": "S01",
+        "characters_count": 60
+    },
+    {
+        "id": 11,
+        "name": "Ricksy Business",
+        "season": "S01",
+        "characters_count": 30
+    },
+    {
+        "id": 12,
+        "name": "A Rickle in Time",
+        "season": "S02",
+        "characters_count": 13
+    },
+    {
+        "id": 13,
+        "name": "Mortynight Run",
+        "season": "S02",
+        "characters_count": 36
+    },
+    {
+        "id": 14,
+        "name": "Auto Erotic Assimilation",
+        "season": "S02",
+        "characters_count": 14
+    },
+    {
+        "id": 15,
+        "name": "Total Rickall",
+        "season": "S02",
+        "characters_count": 24
+    },
+    {
+        "id": 16,
+        "name": "Get Schwifty",
+        "season": "S02",
+        "characters_count": 31
+    },
+    {
+        "id": 17,
+        "name": "The Ricks Must Be Crazy",
+        "season": "S02",
+        "characters_count": 19
+    },
+    {
+        "id": 18,
+        "name": "Big Trouble in Little Sanchez",
+        "season": "S02",
+        "characters_count": 26
+    },
+    {
+        "id": 19,
+        "name": "Interdimensional Cable 2: Tempting Fate",
+        "season": "S02",
+        "characters_count": 40
+    },
+    {
+        "id": 20,
+        "name": "Look Who's Purging Now",
+        "season": "S02",
+        "characters_count": 10
+    }
+]

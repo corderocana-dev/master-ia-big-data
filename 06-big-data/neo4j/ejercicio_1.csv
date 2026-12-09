@@ -1,0 +1,158 @@
+name,description,query,id,parentId,isFolder
+Ejercicio_1.Conexiones,,"UNWIND [
+  {o:""Granada"", d:""Jaén"", dist:97, c:10, t:2}, {o:""Jaén"", d:""Granada"", dist:97, c:12, t:3},
+  {o:""Granada"", d:""Málaga"", dist:125, c:12, t:3}, {o:""Málaga"", d:""Granada"", dist:125, c:14, t:4},
+  {o:""Granada"", d:""Córdoba"", dist:166, c:15, t:2}, {o:""Córdoba"", d:""Granada"", dist:166, c:17, t:3},
+  {o:""Granada"", d:""Murcia"", dist:278, c:24, t:3}, {o:""Murcia"", d:""Granada"", dist:278, c:26, t:4},
+  {o:""Sevilla"", d:""Córdoba"", dist:140, c:14, t:3}, {o:""Córdoba"", d:""Sevilla"", dist:140, c:16, t:4},
+  {o:""Málaga"", d:""Sevilla"", dist:205, c:18, t:4}, {o:""Sevilla"", d:""Málaga"", dist:205, c:20, t:5},
+  {o:""Córdoba"", d:""Jaén"", dist:108, c:11, t:2}, {o:""Jaén"", d:""Córdoba"", dist:108, c:13, t:3},
+  {o:""Jaén"", d:""Madrid"", dist:335, c:30, t:4}, {o:""Madrid"", d:""Jaén"", dist:335, c:34, t:5},
+  {o:""Córdoba"", d:""Madrid"", dist:400, c:35, t:3}, {o:""Madrid"", d:""Córdoba"", dist:400, c:38, t:4},
+  {o:""Madrid"", d:""Toledo"", dist:75, c:8, t:3}, {o:""Toledo"", d:""Madrid"", dist:75, c:9, t:4},
+  {o:""Madrid"", d:""Zaragoza"", dist:320, c:28, t:2}, {o:""Zaragoza"", d:""Madrid"", dist:320, c:30, t:3},
+  {o:""Madrid"", d:""Valencia"", dist:355, c:32, t:3}, {o:""Valencia"", d:""Madrid"", dist:355, c:35, t:4},
+  {o:""Madrid"", d:""León"", dist:335, c:30, t:3}, {o:""León"", d:""Madrid"", dist:335, c:32, t:4},
+  {o:""Toledo"", d:""Albacete"", dist:255, c:22, t:2}, {o:""Albacete"", d:""Toledo"", dist:255, c:24, t:3},
+  {o:""Albacete"", d:""Valencia"", dist:190, c:18, t:3}, {o:""Valencia"", d:""Albacete"", dist:190, c:20, t:4},
+  {o:""Valencia"", d:""Murcia"", dist:245, c:22, t:4}, {o:""Murcia"", d:""Valencia"", dist:245, c:24, t:5},
+  {o:""Valencia"", d:""Barcelona"", dist:350, c:32, t:5}, {o:""Barcelona"", d:""Valencia"", dist:350, c:35, t:6},
+  {o:""Valencia"", d:""Tarragona"", dist:260, c:24, t:3}, {o:""Tarragona"", d:""Valencia"", dist:260, c:26, t:4},
+  {o:""Tarragona"", d:""Barcelona"", dist:100, c:10, t:4}, {o:""Barcelona"", d:""Tarragona"", dist:100, c:12, t:5},
+  {o:""Barcelona"", d:""Lleida"", dist:165, c:15, t:3}, {o:""Lleida"", d:""Barcelona"", dist:165, c:17, t:4},
+  {o:""Lleida"", d:""Zaragoza"", dist:152, c:14, t:2}, {o:""Zaragoza"", d:""Lleida"", dist:152, c:16, t:3},
+  {o:""Zaragoza"", d:""Pamplona"", dist:178, c:16, t:3}, {o:""Pamplona"", d:""Zaragoza"", dist:178, c:18, t:4},
+  {o:""Pamplona"", d:""Bilbao"", dist:155, c:14, t:2}, {o:""Bilbao"", d:""Pamplona"", dist:155, c:16, t:3},
+  {o:""Bilbao"", d:""Santander"", dist:102, c:10, t:3}, {o:""Santander"", d:""Bilbao"", dist:102, c:12, t:4},
+  {o:""León"", d:""Santiago"", dist:305, c:28, t:2}, {o:""Santiago"", d:""León"", dist:305, c:30, t:3}
+] AS rel
+MATCH (orig:Ciudad {nombre: rel.o}), (dest:Ciudad {nombre: rel.d})
+MERGE (orig)-[:CONECTA {
+  distancia: toFloat(rel.dist), 
+  coste: toFloat(rel.c), 
+  trafico: toInteger(rel.t)
+}]->(dest);",0,,false
+Ejercicio_1.Ciudades,,"LOAD CSV WITH HEADERS FROM 'https://drive.google.com/uc?export=download&id=1jKVmoEljg_MYs8Q6h-S_uzXmMp6tsKP-' AS row
+MERGE (:Ciudad {nombre: trim(row.nombre)});",1,,false
+Ejercicio_2,,"CALL gds.graph.project(
+  'grafoCiudades',
+  'Ciudad',
+  'CONECTA',
+  {
+    relationshipProperties: ['distancia', 'coste', 'trafico']
+  }
+)",2,,false
+Ejercicio_3,,"MATCH (origen:Ciudad {nombre: 'Barcelona'}), (destino:Ciudad {nombre: 'Santiago'})
+CALL gds.shortestPath.dijkstra.stream('grafoCiudades', {
+    sourceNode: origen,
+    targetNode: destino,
+    relationshipWeightProperty: 'distancia'
+})
+YIELD totalCost, nodeIds, costs, path
+RETURN 
+    'Barcelona' AS Ciudad_Inicio, 
+    'Santiago' AS Ciudad_Destino,
+    totalCost AS Distancia_Total,
+    [nodeId IN nodeIds | gds.util.asNode(nodeId).nombre] AS Ciudades_del_Camino,
+    costs AS Distancia_Acumulada_Pasos,
+    path AS Trayecto_Path",3,,false
+Ejercicio_4,,"MATCH (origen:Ciudad {nombre: 'Barcelona'}), (destino:Ciudad {nombre: 'Santiago'})
+CALL gds.shortestPath.yens.stream('grafoCiudades', {
+    sourceNode: origen,
+    targetNode: destino,
+    k: 1
+})
+YIELD totalCost, nodeIds, costs, path
+RETURN 
+    'Barcelona' AS Ciudad_Inicio, 
+    'Santiago' AS Ciudad_Destino,
+    totalCost AS Saltos_Totales,
+    [nodeId IN nodeIds | gds.util.asNode(nodeId).nombre] AS Ciudades_del_Camino,
+    costs AS Saltos_Acumulados_Pasos,
+    path AS Trayecto_Path",4,,false
+Ejercicio_5,,"MATCH (origen:Ciudad {nombre: 'Sevilla'}), (destino:Ciudad {nombre: 'Zaragoza'})
+CALL gds.shortestPath.dijkstra.stream('grafoCiudades', {
+    sourceNode: origen,
+    targetNode: destino,
+    relationshipWeightProperty: 'coste'
+})
+YIELD totalCost, nodeIds, costs, path
+RETURN 
+    'Sevilla' AS Ciudad_Inicio, 
+    'Zaragoza' AS Ciudad_Destino,
+    totalCost AS Coste_Total_Euros,
+    [nodeId IN nodeIds | gds.util.asNode(nodeId).nombre] AS Ciudades_del_Camino,
+    costs AS Coste_Acumulado_Pasos,
+    path AS Trayecto_Path",5,,false
+Ejercicio_6.1,,"// 1. Crear la ciudad
+CREATE (:Ciudad {nombre: 'Ciudad Real'});
+
+// 2. Crear las conexiones (ida y vuelta) con poco tráfico
+MATCH (cr:Ciudad {nombre: 'Ciudad Real'}), (m:Ciudad {nombre: 'Madrid'})
+MERGE (cr)-[:CONECTA {distancia: 190, coste: 15, trafico: 1}]->(m)
+MERGE (m)-[:CONECTA {distancia: 190, coste: 15, trafico: 1}]->(cr);
+
+MATCH (cr:Ciudad {nombre: 'Ciudad Real'}), (c:Ciudad {nombre: 'Córdoba'})
+MERGE (cr)-[:CONECTA {distancia: 200, coste: 18, trafico: 1}]->(c)
+MERGE (c)-[:CONECTA {distancia: 200, coste: 18, trafico: 1}]->(cr);
+
+MATCH (cr:Ciudad {nombre: 'Ciudad Real'}), (a:Ciudad {nombre: 'Albacete'})
+MERGE (cr)-[:CONECTA {distancia: 220, coste: 20, trafico: 2}]->(a)
+MERGE (a)-[:CONECTA {distancia: 220, coste: 20, trafico: 2}]->(cr);",6,,false
+Ejercicio_6.2,,"CALL gds.graph.drop('grafoCiudades', false);
+
+CALL gds.graph.project(
+  'grafoCiudades',
+  'Ciudad',
+  'CONECTA',
+  {
+    relationshipProperties: ['distancia', 'coste', 'trafico']
+  }
+);",7,,false
+Ejercicio_6.3,,"MATCH (origen:Ciudad {nombre: 'Toledo'}), (destino:Ciudad {nombre: 'Córdoba'})
+CALL gds.shortestPath.dijkstra.stream('grafoCiudades', {
+    sourceNode: origen,
+    targetNode: destino,
+    relationshipWeightProperty: 'trafico'
+})
+YIELD totalCost, nodeIds, costs, path
+RETURN 
+    'Toledo' AS Ciudad_Inicio, 
+    'Córdoba' AS Ciudad_Destino,
+    totalCost AS Trafico_Total,
+    [nodeId IN nodeIds | gds.util.asNode(nodeId).nombre] AS Ciudades_del_Camino,
+    costs AS Trafico_Acumulado_Pasos,
+    path AS Trayecto_Path",8,,false
+Ejercicio_7.1,,"// 1. Borramos Madrid si sigue ahí
+MATCH (m:Ciudad {nombre: 'Madrid'}) DETACH DELETE m;
+
+// 2. Creamos conexiones directas para saltarnos el vacío de Madrid
+MATCH (j:Ciudad {nombre: 'Jaén'}), (a:Ciudad {nombre: 'Albacete'}), (v:Ciudad {nombre: 'Valencia'}), (z:Ciudad {nombre: 'Zaragoza'}), (s:Ciudad {nombre: 'Santander'}), (l:Ciudad {nombre: 'León'})
+MERGE (j)-[:CONECTA {distancia: 250, coste: 20, trafico: 1}]->(a)
+MERGE (a)-[:CONECTA {distancia: 190, coste: 15, trafico: 1}]->(v)
+MERGE (v)-[:CONECTA {distancia: 310, coste: 25, trafico: 1}]->(z)
+MERGE (s)-[:CONECTA {distancia: 230, coste: 20, trafico: 1}]->(l);",9,,false
+Ejercicio_7.2,,"CALL gds.graph.drop('grafoCiudades', false);
+
+CALL gds.graph.project(
+  'grafoCiudades',
+  'Ciudad',
+  'CONECTA',
+  {
+    relationshipProperties: ['distancia', 'coste', 'trafico']
+  }
+);",10,,false
+Ejercicio_7.3,,"MATCH (origen:Ciudad {nombre: 'Granada'}), (destino:Ciudad {nombre: 'Santiago'})
+CALL gds.shortestPath.dijkstra.stream('grafoCiudades', {
+    sourceNode: origen,
+    targetNode: destino,
+    relationshipWeightProperty: 'distancia'
+})
+YIELD totalCost, nodeIds, costs, path
+RETURN 
+    'Granada' AS Ciudad_Inicio, 
+    'Santiago' AS Ciudad_Destino,
+    totalCost AS Distancia_Total_Km,
+    [nodeId IN nodeIds | gds.util.asNode(nodeId).nombre] AS Ciudades_del_Camino,
+    costs AS Distancia_Acumulada_Pasos,
+    path AS Trayecto_Path;",11,,false
